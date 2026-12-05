@@ -3398,7 +3398,7 @@
       const photoHitMeshes = [];
       let nextUploadSlot = 0;
 
-      function makeAbstractPaletteArt(idx) {
+      function makeDefaultPhotoTexture(idx) {
         const cvs = document.createElement('canvas');
         cvs.width = 256;
         cvs.height = 256;
@@ -3423,6 +3423,15 @@
         }
         const tex = new THREE.CanvasTexture(cvs);
         tex.encoding = THREE.sRGBEncoding;
+
+        const photo = new Image();
+        photo.onload = () => {
+          cvs.width = photo.naturalWidth;
+          cvs.height = photo.naturalHeight;
+          c.drawImage(photo, 0, 0);
+          tex.needsUpdate = true;
+        };
+        photo.src = `./photos/photo-${idx + 1}.jpg`;
         return tex;
       }
 
@@ -3436,7 +3445,7 @@
         );
         root.add(frame);
 
-        const photoMat = new THREE.MeshBasicMaterial({ map: makeAbstractPaletteArt(i) });
+        const photoMat = new THREE.MeshBasicMaterial({ map: makeDefaultPhotoTexture(i) });
         const front = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.78), photoMat);
         front.position.z = 0.019;
         const back = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.78), photoMat);
